@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tycoon Puno – Bienes raíces con amigos</title>
+<style>
+:root{--bg:#0e1a2b;--panel:#15253c;--panel2:#1b2f4d;--ink:#eaf1fb;--mute:#8fa3bf;--accent:#f5b83d;--ok:#35c27a;--bad:#e5484d;--board:#cfe8d5;--line:#2a4a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--panel2);color:var(--ink);font-weight:600}
+button:hover:not(:disabled){filter:brightness(1.2)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--accent);color:#1b1500}
+button.ok{background:var(--ok);color:#04210f}
+button.bad{background:var(--bad);color:#fff}
+button.sm{padding:3px 8px;font-size:12px;border-radius:6px}
+input,select{font:inherit;background:#0b1626;color:var(--ink);border:1px solid #2c4468;border-radius:8px;padding:9px 11px;width:100%}
+.hide{display:none!important}
+/* home */
+.card{max-width:440px;margin:7vh auto;background:var(--panel);padding:28px;border-radius:16px;box-shadow:0 12px 40px #0006}
+.card h1{margin:0 0 4px;font-size:30px;letter-spacing:-.5px}
+.card p.sub{margin:0 0 20px;color:var(--mute)}
+.row{display:flex;gap:8px;margin:10px 0}
+.sep{height:1px;background:#2c4468;margin:18px 0}
+.code{font-size:48px;letter-spacing:10px;font-weight:800;color:var(--accent);text-align:center;margin:8px 0}
+.plist{list-style:none;padding:0;margin:14px 0}
+.plist li{display:flex;align-items:center;gap:10px;background:var(--panel2);padding:10px 12px;border-radius:10px;margin:6px 0}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #fff6}
+/* game */
+#game{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:10px;height:100vh}
+.boardwrap{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.board{container-type:size;aspect-ratio:1;height:min(100%,calc(100vw - 390px));max-width:100%;display:grid;grid-template-columns:1.55fr repeat(9,1fr) 1.55fr;grid-template-rows:1.55fr repeat(9,1fr) 1.55fr;background:var(--line);gap:1px;border:2px solid var(--line);border-radius:6px;overflow:hidden}
+.sq{background:var(--board);color:#10281a;position:relative;display:flex;overflow:hidden;cursor:pointer;font-size:max(7px,1.12cqw);line-height:1.12}
+.sq:hover{filter:brightness(1.07)}
+.sq .band{flex:none;display:flex;align-items:center;justify-content:center;gap:1px;color:#fff;font-weight:800}
+.sq.bottom{flex-direction:column}.sq.top{flex-direction:column-reverse}.sq.left{flex-direction:row-reverse}.sq.right{flex-direction:row}
+.sq.bottom .band,.sq.top .band{height:22%;width:100%}.sq.left .band,.sq.right .band{width:22%;height:100%;flex-direction:column}
+.sq .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px;gap:1px;min-width:0}
+.sq .nm{font-weight:700;overflow-wrap:anywhere}
+.sq .pr{opacity:.75;font-size:.92em}
+.sq .ico{font-size:2.1em;line-height:1}
+.sq.corner{flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#e9f5ec;font-weight:800}
+.sq.mort{filter:grayscale(1) brightness(.85)}
+.sq .own{position:absolute;left:0;right:0;bottom:0;height:6px}
+.sq.left .own,.sq.right .own{top:0;bottom:0;width:6px;height:auto}.sq.left .own{left:0;right:auto}.sq.right .own{right:0;left:auto}
+.sq.top .own{top:0;bottom:auto}
+.toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:2px;pointer-events:none;padding:0 8px 8px}
+.tk{width:max(10px,2.1cqw);height:max(10px,2.1cqw);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0008}
+.tk.me{outline:2px solid #000}
+.h{width:.75em;height:.75em;background:#2fbf59;border:1px solid #0a4d1d;display:inline-block}.h.H{background:#e5484d;width:1.3em}
+.center{grid-area:2/2/11/11;background:linear-gradient(160deg,#e6f3ea,#cfe8d5);color:#10281a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;padding:2cqw;text-align:center}
+.center h2{margin:0;font-size:3.2cqw;letter-spacing:-.5px;color:#1a5c37}
+.center .st{font-size:1.9cqw;font-weight:600;min-height:2.4cqw}
+.center .st small{font-weight:500;color:#33513f}
+.dice{display:flex;gap:1.5cqw;font-size:8cqw;line-height:1;color:#10281a}
+.dice span{display:inline-block;transition:transform .3s}
+.dice.roll span{animation:roll .45s}
+@keyframes roll{0%{transform:rotate(0) scale(.6)}60%{transform:rotate(300deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+.cardbox{background:#fff;border:2px solid #10281a;border-radius:10px;padding:1.2cqw 1.8cqw;max-width:80%;font-size:1.7cqw;box-shadow:0 4px 12px #0003}
+.cardbox b{display:block;color:#1a5c37;margin-bottom:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acts button{font-size:max(12px,1.7cqw);padding:max(6px,.9cqw) max(10px,1.7cqw)}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
+.box{background:var(--panel);border-radius:12px;padding:10px 12px}
+.box h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;margin:3px 0;font-size:14px}
+.pl.turn{background:#f5b83d22;outline:1px solid var(--accent)}
+.pl.out{opacity:.4;text-decoration:line-through}
+.pl .cash{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.tag{font-size:10px;background:#0b1626;padding:1px 6px;border-radius:99px;color:var(--mute)}
+.prow{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13px;border-bottom:1px solid #ffffff10}
+.prow .chip{width:10px;height:22px;border-radius:3px;flex:none}
+.prow .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.prow.m .n{text-decoration:line-through;opacity:.6}
+.log{font-size:12.5px;max-height:170px;overflow-y:auto;color:#c4d3e8;display:flex;flex-direction:column;gap:2px}
+.chat{max-height:120px;overflow-y:auto;font-size:13px;margin-bottom:6px}
+.msg{padding:1px 0}
+.modalbg{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal{background:var(--panel);border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px #000a}
+.modal h3{margin:0 0 10px}
+.band2{height:26px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0008;margin-bottom:10px}
+table.rt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.rt td{padding:3px 6px;border-bottom:1px solid #ffffff12}table.rt td:last-child{text-align:right;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;padding:2px 0}.chk input{width:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 18px;border-radius:10px;z-index:99;font-weight:600;box-shadow:0 6px 20px #0008}
+.win{font-size:34px;font-weight:800;color:var(--accent)}
+@media(max-width:900px){#game{grid-template-columns:1fr;height:auto}.board{height:auto;width:100%}.side{overflow:visible}}
+</style>
+</head>
+<body>
+
+<div id="home" class="card hide">
+  <h1>🏔️ Tycoon Puno</h1>
+  <p class="sub">Compra, construye y arruina a tus amigos. De 2 a 6 jugadores, cada quien desde su computadora.</p>
+  <label>Tu nombre</label>
+  <input id="name" maxlength="14" placeholder="Ej. Carlos" autocomplete="off">
+  <div class="row"><button class="pri" style="flex:1" data-act="create">Crear sala nueva</button></div>
+  <div class="sep"></div>
+  <label>¿Te invitaron? Escribe el código de sala</label>
+  <div class="row"><input id="code" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button data-act="join">Unirme</button></div>
+</div>
+
+<div id="lobby" class="card hide">
+  <h1>Sala de espera</h1>
+  <p class="sub">Comparte este código o el enlace con tus amigos:</p>
+  <div class="code" id="lcode"></div>
+  <div class="row"><button style="flex:1" data-act="copylink">📋 Copiar enlace de invitación</button></div>
+  <ul class="plist" id="lplayers"></ul>
+  <div class="row"><button class="pri" style="flex:1" id="startbtn" data-act="start">Empezar partida</button></div>
+  <p class="sub" id="lwait" style="text-align:center"></p>
+</div>
+
+<div id="game" class="hide">
+  <div class="boardwrap"><div class="board" id="board"></div></div>
+  <div class="side" id="side"></div>
+</div>
+<div id="modal"></div>
+<div id="toast" class="toast hide"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=n=>'S/'+Number(n).toLocaleString('es-PE');
+let ws,B,GC,S=null,you=-1,ui={modal:null,form:null,prevDice:'',sentRejoin:false};
+const FACE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+
+function send(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.remove('hide'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.add('hide'),3200); }
+function saved(){ try{return JSON.parse(localStorage.getItem('tp_sess')||'null')}catch(e){return null} }
+function save(o){ try{ o?localStorage.setItem('tp_sess',JSON.stringify(o)):localStorage.removeItem('tp_sess'); }catch(e){} }
+
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>{ const s=saved(); if(s&&s.code){ send({t:'rejoin',code:s.code,token:s.token}); } else show('home'); };
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.t==='joined'){ save({code:m.code,token:m.token}); you=m.idx; history.replaceState(null,'','/'); }
+    else if(m.t==='state'){ you=m.you; S=m.s; render(); }
+    else if(m.t==='error'){
+      if(/sesión|ya no existe/i.test(m.msg)&&!S){ save(null); show('home'); } else toast(m.msg);
+    }
+  };
+  ws.onclose=()=>{ setTimeout(connect,1500); };
+}
+function show(w){ ['home','lobby','game'].forEach(x=>$('#'+x).classList.toggle('hide',x!==w)); }
+
+// ---------- Eventos ----------
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
+  const a=b.dataset.act, d=b.dataset;
+  switch(a){
+    case 'create': send({t:'create',name:$('#name').value}); break;
+    case 'join': send({t:'join',code:$('#code').value,name:$('#name').value}); break;
+    case 'copylink': navigator.clipboard.writeText(location.origin+'/?sala='+S.code).then(()=>toast('Enlace copiado ✔')).catch(()=>toast('Código: '+S.code)); break;
+    case 'bid': send({t:'bid',amount:Number(d.amount)}); break;
+    case 'bidmore': send({t:'bid',amount:(S.auction.bid||0)+Number(d.inc)}); break;
+    case 'sq': ui.modal={type:'prop',sq:Number(d.sq)}; renderModal(); break;
+    case 'close': if(b.classList.contains('modalbg')&&e.target!==b) break; ui.modal=null; renderModal(); break;
+    case 'openTrade': ui.modal={type:'trade'}; ui.form={to:null,gc:0,tc:0,gp:[],tp:[]}; renderModal(); break;
+    case 'sendTrade': {
+      const f=ui.form; if(f.to===null) return toast('Elige con quién tratar');
+      send({t:'tradeOffer',to:f.to,give:{cash:f.gc,props:f.gp},get:{cash:f.tc,props:f.tp}}); ui.modal=null; renderModal(); break; }
+    case 'leave': if(confirm('¿Abandonar la partida? Perderás todo.')) send({t:'leave'}); break;
+    case 'newgame': save(null); S=null; location.href='/'; break;
+    case 'sendchat': { const i=$('#chatin'); if(i&&i.value.trim()){ send({t:'chat',text:i.value}); i.value=''; } break; }
+    case 'kick': send({t:'kick',idx:Number(d.idx)}); break;
+    default: send(Object.assign({t:a},d.sq!==undefined?{sq:Number(d.sq)}:{}));
+  }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='chatin') document.querySelector('[data-act=sendchat]').click(); });
+document.addEventListener('change',e=>{
+  const t=e.target, f=ui.form; if(!f||!t.dataset.f) return;
+  if(t.dataset.f==='to'){ f.to=t.value===''?null:Number(t.value); f.tp=[]; renderModal(); }
+  else if(t.dataset.f==='gc') f.gc=Math.max(0,Math.floor(Number(t.value)||0));
+  else if(t.dataset.f==='tc') f.tc=Math.max(0,Math.floor(Number(t.value)||0));
+  else if(t.dataset.f==='gp'||t.dataset.f==='tp'){ const q=Number(t.value),a=f[t.dataset.f]; if(t.checked) a.push(q); else a.splice(a.indexOf(q),1); }
+});
+
+// ---------- Render ----------
+function render(){
+  if(!S) return;
+  if(S.phase==='lobby'){ show('lobby'); renderLobby(); return; }
+  show('game'); renderBoard(); renderSide(); renderModal();
+}
+function renderLobby(){
+  $('#lcode').textContent=S.code;
+  $('#lplayers').innerHTML=S.players.map(p=>`<li><span class="dot" style="background:${p.color}"></span><b>${esc(p.name)}</b>${p.idx===0?'<span class="tag">anfitrión</span>':''}${p.idx===you?'<span class="tag">tú</span>':''}${!p.connected?'<span class="tag">desconectado</span>':''}${you===0&&p.idx!==0&&!p.connected?`<button class="sm bad" style="margin-left:auto" data-act="kick" data-idx="${p.idx}">quitar</button>`:''}</li>`).join('');
+  $('#startbtn').classList.toggle('hide',you!==0); $('#startbtn').disabled=S.players.filter(p=>p.connected).length<2;
+  $('#lwait').textContent=you===0?(S.players.filter(p=>p.connected).length<2?'Esperando al menos a un amigo más…':''):'Esperando a que el anfitrión inicie…';
+}
+function rc(i){ if(i<=10) return [11,11-i]; if(i<=20) return [11-(i-10),1]; if(i<=30) return [1,1+(i-20)]; return [1+(i-30),11]; }
+const ICON={go:'🏁',jail:'⛓️',parking:'🅿️',gotojail:'👮',chance:'❓',chest:'🎁',tax:'💸',station:'🚌',util:'💡'};
+function renderBoard(){
+  const el=$('#board'); let h='';
+  B.forEach((sq,i)=>{
+    const [r,c]=rc(i); const corner=i%10===0;
+    const side=i<10?'bottom':i<20?'left':i<30?'top':'right';
+    const own=S.owners[i]; const col=own!==undefined?S.players[own].color:null;
+    const toks=S.players.filter(p=>!p.bankrupt&&p.pos===i).map(p=>`<span class="tk ${p.idx===you?'me':''}" style="background:${p.color}" title="${esc(p.name)}"></span>`).join('');
+    let ic=ICON[sq.type]||''; if(sq.type==='util') ic=sq.name.includes('SEDA')?'💧':'💡'; if(i===25) ic='✈️';
+    let inner='';
+    if(corner) inner=`<div class="ico">${ic}</div><div class="nm">${sq.name}</div>${i===0?'<div class="pr">Cobra '+M(200)+'</div>':''}`;
+    else if(sq.type==='prop'){
+      const hs=S.houses[i]||0; const hh=hs===5?'<span class="h H"></span>':'<span class="h"></span>'.repeat(hs);
+      inner=`<div class="band" style="background:${GC[sq.group]}">${hh}</div><div class="body"><div class="nm">${esc(sq.name)}</div><div class="pr">${M(sq.price)}</div></div>`;
+    } else inner=`<div class="body"><div class="ico">${ic}</div><div class="nm">${esc(sq.name)}</div>${sq.price?`<div class="pr">${M(sq.price)}</div>`:''}${sq.amount?`<div class="pr">Paga ${M(sq.amount)}</div>`:''}</div>`;
+    h+=`<div class="sq ${corner?'corner':side} ${S.mort[i]?'mort':''}" style="grid-area:${r}/${c}" data-act="sq" data-sq="${i}">${inner}${col?`<div class="own" style="background:${col}"></div>`:''}<div class="toks">${toks}</div></div>`;
+  });
+  h+=`<div class="center">${centerHTML()}</div>`;
+  el.innerHTML=h;
+  const dk=S.dice.join(',');
+  if(dk!==ui.prevDice&&dk!=='0,0'){ const d=el.querySelector('.dice'); if(d){ d.classList.add('roll'); } }
+  ui.prevDice=dk;
+}
+function centerHTML(){
+  const cur=S.players[S.turn], mine=S.turn===you, me=S.players[you];
+  let h='<h2>Tycoon Puno</h2>';
+  if(S.dice[0]) h+=`<div class="dice"><span>${FACE[S.dice[0]]}</span><span>${FACE[S.dice[1]]}</span></div>`;
+  if(S.card) h+=`<div class="cardbox"><b>${S.card.kind==='chance'?'❓ Suerte':'🎁 Fondo comunal'} · ${esc(S.card.who)}</b>${esc(S.card.text)}</div>`;
+  let st='',acts='';
+  if(S.phase==='over'){
+    st=`<div class="win">🏆 ¡${esc(S.players[S.winner].name)} gana!</div>`;
+    acts=`<button class="pri" data-act="newgame">Jugar otra vez</button>`;
+  } else if(S.phase==='auction'){
+    const a=S.auction, sq=B[a.pos], active=a.active.includes(you);
+    st=`🔨 Subasta: <b>${esc(sq.name)}</b> (precio ${M(sq.price)})<br><small>Oferta: ${a.bidder!==null?M(a.bid)+' de '+esc(S.players[a.bidder].name):'ninguna aún'}</small>`;
+    if(active&&!me.bankrupt){
+      acts=[10,50,100,500].map(n=>`<button class="pri" data-act="bidmore" data-inc="${n}" ${(a.bid+n>me.cash)?'disabled':''}>+${n}</button>`).join('');
+      if(a.bidder===you) acts+=`<span class="tag" style="font-size:14px">Tienes la oferta más alta</span>`; else acts+=`<button class="bad" data-act="pass">Retirarme</button>`;
+    } else st+='<br><small>Ya no participas.</small>';
+  } else if(mine&&!me.bankrupt){
+    if(S.phase==='roll'){
+      st=me.jail?`⛓️ Estás en la cárcel (turno ${me.jailTurns+1} de 3)`:`Es tu turno`;
+      acts=`<button class="pri" data-act="roll">🎲 Tirar dados</button>`;
+      if(me.jail){ acts+=`<button data-act="jailPay" ${me.cash<50?'disabled':''}>Pagar ${M(50)}</button>`; if(me.jailCards) acts+=`<button data-act="jailCard">Usar carta de libertad</button>`; }
+    } else if(S.phase==='buy'){
+      const q=S.pendingBuy, sq=B[q];
+      st=`Estás en <b>${esc(sq.name)}</b> · ${M(sq.price)}<br><small>Si no la compras, se subasta entre todos.</small>`;
+      acts=`<button class="ok" data-act="buy" ${me.cash<sq.price?'disabled':''}>Comprar ${M(sq.price)}</button><button data-act="decline">Subastar</button>`;
+    } else if(S.phase==='debt'){
+      st=`⚠️ Debes <b>${M(S.debt.amt)}</b> (${esc(S.debt.why||'')})<br><small>Tienes ${M(me.cash)}. Hipoteca o vende casas, o negocia un trato.</small>`;
+      acts=`<button class="ok" data-act="payDebt" ${me.cash<S.debt.amt?'disabled':''}>Pagar deuda</button><button class="bad" data-act="bankrupt">Declararme en bancarrota</button>`;
+    } else if(S.phase==='end'){
+      st=`Tu turno terminó. Puedes construir, hipotecar o tratar antes de cerrar.`;
+      acts=`<button class="pri" data-act="end">Terminar turno ➜</button>`;
+    }
+  } else if(S.phase!=='lobby'){
+    st=`Turno de <b style="color:${cur.color}">${esc(cur.name)}</b>${S.phase==='buy'?'<br><small>decidiendo si compra…</small>':S.phase==='debt'?'<br><small>debe dinero…</small>':''}`;
+    if(!cur.connected){ st+=`<br><small>(desconectado)</small>`; if(you===0) acts=`<button class="bad" data-act="kick" data-idx="${cur.idx}">Sacarlo de la partida</button>`; }
+  }
+  h+=`<div class="st">${st}</div><div class="acts">${acts}</div>`;
+  return h;
+}
+function renderSide(){
+  const me=S.players[you]; if(!me) return;
+  let h=`<div class="box"><h3>Jugadores <span>${S.code}</span></h3>${S.players.map(p=>`<div class="pl ${p.idx===S.turn&&S.phase!=='over'?'turn':''} ${p.bankrupt?'out':''}"><span class="dot" style="background:${p.color}"></span><span>${esc(p.name)}${p.idx===you?' (tú)':''}</span>${p.jail?'<span class="tag">cárcel</span>':''}${!p.connected&&!p.bankrupt?'<span class="tag">offline</span>':''}<span class="cash">${M(p.cash)}</span></div>`).join('')}</div>`;
+  const mine=Object.keys(S.owners).filter(k=>S.owners[k]===you).map(Number).sort((a,b)=>a-b);
+  h+=`<div class="box"><h3>Mis propiedades <button class="sm pri" data-act="openTrade" ${me.bankrupt||S.phase==='over'||S.trade?'disabled':''}>🤝 Tratos</button></h3>`;
+  if(!mine.length) h+='<div style="color:var(--mute);font-size:13px">Aún no tienes propiedades.</div>';
+  mine.forEach(q=>{
+    const sq=B[q], hs=S.houses[q]||0, isP=sq.type==='prop', m=S.mort[q];
+    h+=`<div class="prow ${m?'m':''}"><span class="chip" style="background:${isP?GC[sq.group]:'#8fa3bf'}"></span><span class="n" data-act="sq" data-sq="${q}">${esc(sq.name)}${hs?` · ${hs===5?'🏨':'🏠'.repeat(hs)}`:''}</span>`+
+      (isP?`<button class="sm" data-act="build" data-sq="${q}" title="Construir">＋</button><button class="sm" data-act="sell" data-sq="${q}" title="Vender casa">－</button>`:'')+
+      `<button class="sm" data-act="${m?'unmortgage':'mortgage'}" data-sq="${q}">${m?'Recuperar':'Hipotecar'}</button></div>`;
+  });
+  h+='</div>';
+  h+=`<div class="box"><h3>Registro</h3><div class="log" id="logbox">${S.log.slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>`;
+  h+=`<div class="box"><h3>Chat</h3><div class="chat" id="chatbox">${S.chat.map(c=>`<div class="msg"><b style="color:${c.color}">${esc(c.name)}:</b> ${esc(c.text)}</div>`).join('')}</div><div class="row" style="margin:0"><input id="chatin" maxlength="200" placeholder="Escribe un mensaje…"><button data-act="sendchat">➤</button></div></div>`;
+  if(!me.bankrupt&&S.phase!=='over') h+=`<button class="bad sm" data-act="leave" style="align-self:flex-start">Abandonar partida</button>`;
+  const keep=$('#chatin')?.value, foc=document.activeElement&&document.activeElement.id==='chatin';
+  const cs=$('#chatbox')?.scrollTop;
+  $('#side').innerHTML=h;
+  const ci=$('#chatin'); if(ci){ ci.value=keep||''; if(foc) ci.focus(); }
+  const cb=$('#chatbox'); if(cb) cb.scrollTop=cb.scrollHeight;
+}
+
+// ---------- Modales ----------
+function renderModal(){
+  const el=$('#modal'); let h='';
+  const t=S&&S.trade;
+  if(t&&S.phase!=='lobby'&&(t.to===you||t.from===you)){
+    const A=S.players[t.from],Bp=S.players[t.to];
+    const side=(c,ps)=>`<ul style="margin:4px 0;padding-left:18px">${c?`<li>${M(c)}</li>`:''}${ps.map(q=>`<li>${esc(B[q].name)}${S.mort[q]?' (hipotecada)':''}</li>`).join('')}${!c&&!ps.length?'<li>nada</li>':''}</ul>`;
+    h=`<div class="modalbg"><div class="modal"><h3>🤝 Propuesta de trato</h3><div class="two"><div><b style="color:${A.color}">${esc(A.name)}</b> da:${side(t.give.cash,t.give.props)}</div><div><b style="color:${Bp.color}">${esc(Bp.name)}</b> da:${side(t.get.cash,t.get.props)}</div></div><div class="row">`+
+      (t.to===you?`<button class="ok" data-act="tradeAccept" style="flex:1">Aceptar</button><button class="bad" data-act="tradeReject" style="flex:1">Rechazar</button>`:`<span style="flex:1;color:var(--mute)">Esperando respuesta de ${esc(Bp.name)}…</span><button data-act="tradeReject">Cancelar</button>`)+`</div></div></div>`;
+  } else if(ui.modal&&ui.modal.type==='prop'){
+    const q=ui.modal.sq, sq=B[q], own=S.owners[q];
+    h=`<div class="modalbg" data-act="close"><div class="modal">`;
+    if(sq.type==='prop'){
+      h+=`<div class="band2" style="background:${GC[sq.group]}">${esc(sq.name)}</div><table class="rt"><tr><td>Alquiler</td><td>${M(sq.rent[0])}</td></tr><tr><td>Con grupo completo</td><td>${M(sq.rent[0]*2)}</td></tr>${[1,2,3,4].map(n=>`<tr><td>Con ${n} casa${n>1?'s':''}</td><td>${M(sq.rent[n])}</td></tr>`).join('')}<tr><td>Con hotel</td><td>${M(sq.rent[5])}</td></tr><tr><td>Precio / Casa o hotel</td><td>${M(sq.price)} / ${M(sq.house)}</td></tr><tr><td>Hipoteca</td><td>${M(sq.price/2)}</td></tr></table>`;
+    } else if(sq.type==='station') h+=`<h3>🚌 ${esc(sq.name)}</h3><table class="rt"><tr><td>1 terminal</td><td>${M(25)}</td></tr><tr><td>2 terminales</td><td>${M(50)}</td></tr><tr><td>3 terminales</td><td>${M(100)}</td></tr><tr><td>4 terminales</td><td>${M(200)}</td></tr><tr><td>Precio / Hipoteca</td><td>${M(200)} / ${M(100)}</td></tr></table>`;
+    else if(sq.type==='util') h+=`<h3>${esc(sq.name)}</h3><table class="rt"><tr><td>1 servicio</td><td>4 × dados</td></tr><tr><td>2 servicios</td><td>10 × dados</td></tr><tr><td>Precio / Hipoteca</td><td>${M(150)} / ${M(75)}</td></tr></table>`;
+    else h+=`<h3>${esc(sq.name)}</h3><p style="color:var(--mute)">${{go:'Cada vez que pasas por aquí cobras S/200.',jail:'Si solo pasas, estás de visita.',parking:'Descansa. No pasa nada.',gotojail:'Vas directo a la cárcel.',chance:'Saca una carta de Suerte.',chest:'Saca una carta del Fondo comunal.',tax:'Paga '+M(sq.amount||0)+' al banco.'}[sq.type]||''}</p>`;
+    if(own!==undefined) h+=`<p>Dueño: <b style="color:${S.players[own].color}">${esc(S.players[own].name)}</b>${S.mort[q]?' · <i>hipotecada</i>':''}${S.houses[q]?` · ${S.houses[q]===5?'hotel':S.houses[q]+' casa(s)'}`:''}</p>`;
+    h+=`<div class="row"><button style="flex:1" data-act="close">Cerrar</button></div></div></div>`;
+  } else if(ui.modal&&ui.modal.type==='trade'){
+    const f=ui.form, others=S.players.filter(p=>p.idx!==you&&!p.bankrupt);
+    const tradable=i=>Object.keys(S.owners).filter(k=>S.owners[k]===i).map(Number).sort((a,b)=>a-b).filter(q=>!(B[q].type==='prop'&&B.some((x,j)=>x.group===B[q].group&&S.owners[j]!==undefined&&(S.houses[j]||0)>0)));
+    const plist=(i,key)=>tradable(i).map(q=>`<label class="chk"><input type="checkbox" data-f="${key}" value="${q}" ${f[key].includes(q)?'checked':''}><span class="dot" style="width:10px;height:10px;background:${B[q].group?GC[B[q].group]:'#8fa3bf'}"></span>${esc(B[q].name)}${S.mort[q]?' 🔒':''}</label>`).join('')||'<small style="color:var(--mute)">Sin propiedades</small>';
+    h=`<div class="modalbg"><div class="modal"><h3>🤝 Proponer un trato</h3><select data-f="to"><option value="">— Elige un jugador —</option>${others.map(p=>`<option value="${p.idx}" ${f.to===p.idx?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`+
+      (f.to!==null?`<div class="two" style="margin-top:12px"><div><b>Tú das</b><input data-f="gc" type="number" min="0" max="${S.players[you].cash}" value="${f.gc}" placeholder="Dinero"><div style="margin-top:6px">${plist(you,'gp')}</div></div><div><b>Pides a ${esc(S.players[f.to].name)}</b><input data-f="tc" type="number" min="0" max="${S.players[f.to].cash}" value="${f.tc}" placeholder="Dinero"><div style="margin-top:6px">${plist(f.to,'tp')}</div></div></div><small style="color:var(--mute)">No se pueden tratar grupos con casas. 🔒 = hipotecada.</small>`:'')+
+      `<div class="row"><button class="pri" style="flex:1" data-act="sendTrade">Enviar propuesta</button><button data-act="close">Cancelar</button></div></div></div>`;
+  }
+  el.innerHTML=h;
+}
+
+// ---------- Inicio ----------
+(async()=>{
+  const j=await (await fetch('/board.json')).json(); B=j.BOARD; GC=j.GROUP_COLORS;
+  const p=new URLSearchParams(location.search).get('sala'); if(p) $('#code').value=p.toUpperCase();
+  try{ $('#name').value=localStorage.getItem('tp_name')||''; }catch(e){}
+  $('#name').addEventListener('input',e=>{ try{localStorage.setItem('tp_name',e.target.value)}catch(_){} });
+  connect();
+})();
+</script>
+</body>
+</html>
